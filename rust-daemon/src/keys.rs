@@ -41,11 +41,11 @@ impl KeyManager {
     }
 
     pub fn load_or_create(
-        &mut self, mnemonic: &str, password: &str
+        &mut self, mnemonic: &str, password: &Option<String>
     ) -> anyhow::Result<WalletKeys> {
         let mnemonic = Mnemonic::parse(mnemonic)
             .map_err(|e| KeyError(format!("invalid mnemonic: {}", e)))?;
-        let seed = mnemonic.to_seed(password);
+        let seed = mnemonic.to_seed(password.as_deref().unwrap_or(""));
 
         let hash = Sha256::digest(&seed);
         let secret_key = SecretKey::from_slice(&hash)?;

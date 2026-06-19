@@ -17,7 +17,8 @@ struct AppState {
 #[derive(Deserialize)]
 struct CreateWalletRequest {
     mnemonic: String,
-    password: String,
+    #[serde(default)]
+    pub password: Option<String>,
 }
 
 #[derive(Serialize)]

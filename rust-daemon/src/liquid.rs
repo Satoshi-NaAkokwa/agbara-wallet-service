@@ -6,18 +6,39 @@ pub struct LiquidClient {
     rpc_user: String,
     rpc_password: String,
     client: reqwest::Client,
+    chain: String,
 }
 
 impl LiquidClient {
     pub fn from_env() -> anyhow::Result<Self> {
+        let chain = std::env::var("LIQUID_CHAIN").unwrap_or_else(|_| "regtest".into());
+        let (rpc_url, rpc_user, rpc_password) = match chain.as_str() {
+            "mainnet" => (
+                std::env::var("LIQUID_MAINNET_RPC_URL").unwrap_or_else(|_| "http://localhost:7041".into()),
+                std::env::var("LIQUID_MAINNET_RPC_USER").unwrap_or_else(|_| "liquid".into()),
+                std::env::var("LIQUID_MAINNET_RPC_PASS").unwrap_or_else(|_| "liquid".into()),
+            ),
+            "testnet" => (
+                std::env::var("LIQUID_TESTNET_RPC_URL").unwrap_or_else(|_| "http://localhost:7041".into()),
+                std::env::var("LIQUID_TESTNET_RPC_USER").unwrap_or_else(|_| "liquid".into()),
+                std::env::var("LIQUID_TESTNET_RPC_PASS").unwrap_or_else(|_| "liquid".into()),
+            ),
+            _ => (
+                std::env::var("LIQUID_RPC_URL").unwrap_or_else(|_| "http://localhost:7041".into()),
+                std::env::var("LIQUID_RPC_USER").unwrap_or_else(|_| "liquid".into()),
+                std::env::var("LIQUID_RPC_PASS").unwrap_or_else(|_| "liquid".into()),
+            ),
+        };
         Ok(Self {
-            rpc_url: std::env::var("LIQUID_RPC_URL")
-                .unwrap_or_else(|_| "http://localhost:7041".into()),
-            rpc_user: std::env::var("LIQUID_RPC_USER").unwrap_or_else(|_| "liquid".into()),
-            rpc_password: std::env::var("LIQUID_RPC_PASS").unwrap_or_else(|_| "liquid".into()),
+            rpc_url,
+            rpc_user,
+            rpc_password,
             client: reqwest::Client::new(),
+            chain,
         })
     }
+
+    pub fn chain(&self) -> &str { &self.chain }
 
     pub async fn call(&self, method: &str, params: Vec<Value>) -> anyhow::Result<Value> {
         let body = json!({
