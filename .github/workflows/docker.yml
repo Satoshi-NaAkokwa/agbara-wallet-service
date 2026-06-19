@@ -1,0 +1,36 @@
+name: Docker
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Wallet Daemon image
+        uses: docker/build-push-action@v5
+        with:
+          context: rust-daemon
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/agbara-wallet-daemon:${{ github.ref_name == 'main' && 'latest' || github.ref_name }}
+      - name: Elixir API image
+        uses: docker/build-push-action@v5
+        with:
+          context: elixir-api
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/agbara-elixir-api:${{ github.ref_name == 'main' && 'latest' || github.ref_name }}

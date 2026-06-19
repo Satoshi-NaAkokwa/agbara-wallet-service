@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust-daemon
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo check
+      - run: cargo test
+      - run: cargo build --release
+
+  elixir:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: elixir-api
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: agbara_api_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+    steps:
+      - uses: actions/checkout@v4
+      - uses: erlef/setup-beam@v1
+        with:
+          elixir-version: '1.16'
+          otp-version: '26'
+      - uses: actions/cache@v4
+        with:
+          path: |
+            elixir-api/deps
+            elixir-api/_build
+          key: ${{ runner.os }}-mix-${{ hashFiles('elixir-api/mix.lock') }}
+      - run: mix deps.get
+      - run: mix compile --warnings-as-errors
+        env:
+          DATABASE_URL: ecto://postgres:postgres@localhost/agbara_api_test
+          SECRET_KEY_BASE: 0000000000000000000000000000000000000000000000000000000000000000
+      - run: mix test
+        env:
+          DATABASE_URL: ecto://postgres:postgres@localhost/agbara_api_test
+          SECRET_KEY_BASE: 0000000000000000000000000000000000000000000000000000000000000000

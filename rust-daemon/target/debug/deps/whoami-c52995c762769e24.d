@@ -1,0 +1,15 @@
+/root/agbara-wallet-build/agbara-wallet-service/rust-daemon/target/debug/deps/whoami-c52995c762769e24.d: /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/lib.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/api.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/arch.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/conversions.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/desktop_env.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/error.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/langs.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/os.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/os/unix.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/platform.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/result.rs
+
+/root/agbara-wallet-build/agbara-wallet-service/rust-daemon/target/debug/deps/libwhoami-c52995c762769e24.rmeta: /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/lib.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/api.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/arch.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/conversions.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/desktop_env.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/error.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/langs.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/os.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/os/unix.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/platform.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/result.rs
+
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/lib.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/api.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/arch.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/conversions.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/desktop_env.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/error.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/langs.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/os.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/os/unix.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/platform.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/result.rs:
