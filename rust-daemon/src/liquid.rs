@@ -14,7 +14,7 @@ impl LiquidClient {
             rpc_url: std::env::var("LIQUID_RPC_URL")
                 .unwrap_or_else(|_| "http://localhost:7041".into()),
             rpc_user: std::env::var("LIQUID_RPC_USER").unwrap_or_else(|_| "liquid".into()),
-            rpc_password: std::env::var("LIQUID_RPC_PASSWORD").unwrap_or_else(|_| "liquid".into()),
+            rpc_password: std::env::var("LIQUID_RPC_PASS").unwrap_or_else(|_| "liquid".into()),
             client: reqwest::Client::new(),
         })
     }

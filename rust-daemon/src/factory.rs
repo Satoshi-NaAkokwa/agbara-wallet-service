@@ -1,6 +1,6 @@
 use crate::liquid::LiquidClient;
 use serde::Serialize;
-use sha2::{Digest, Sha256};
+use serde_json::json;
 use std::sync::Arc;
 
 #[derive(Serialize)]
@@ -10,17 +10,83 @@ pub struct IssuedAsset {
 }
 
 pub async fn issue_liquid_asset(
-    _client: &Arc<LiquidClient>,
+    client: &Arc<LiquidClient>,
     ticker: &str,
-    _precision: u8,
+    precision: u8,
     initial_supply: u64,
-    _domain: Option<&str>,
+    domain: Option<&str>,
 ) -> anyhow::Result<IssuedAsset> {
-    let mut hasher = sha2::Sha256::new();
-    hasher.update(ticker.as_bytes());
-    hasher.update(initial_supply.to_le_bytes());
-    let hash = hasher.finalize();
-    let asset_id = hex::encode(&hash[..32]);
-    let txid = hex::encode(&hash[32..]);
+    // 1. Create or load wallet
+    let wallet_name = "factorywallet";
+    let _ = client.call("createwallet", vec![json!(wallet_name)]).await;
+    let _ = client.call("loadwallet", vec![json!(wallet_name)]).await;
+
+    // 2. Get a new address for mining + receiving
+    let addr_resp = client
+        .call("getnewaddress", vec![json!(""), json!("legacy")])
+        .await?;
+    let addr = addr_resp
+        .as_str()
+        .ok_or_else(|| anyhow::anyhow!("getnewaddress returned non-string"))?;
+
+    // 3. Check balance and mine blocks if needed (elementsregtest needs mined coins)
+    let balance_resp = client.call("getbalance", vec![]).await?;
+    let balance = balance_resp
+        .get("bitcoin")
+        .and_then(|v| v.as_f64())
+        .unwrap_or(0.0);
+
+    if balance <= 0.0 {
+        // Generate 101 blocks to mature coinbase outputs
+        let _ = client
+            .call("generatetoaddress", vec![json!(101), json!(addr)])
+            .await?;
+    }
+
+    // 4. Build asset contract for deterministic asset id
+    let contract = json!({
+        "entity": {
+            "domain": domain.unwrap_or("ugogbe.info")
+        },
+        "issuer_pubkey": "000000000000000000000000000000000000000000000000000000000000000001",
+        "name": ticker,
+        "precision": precision,
+        "ticker": ticker,
+        "version": 0
+    });
+
+    // 5. Hash the contract for the contract_hash parameter
+    let contract_hash = {
+        use sha2::{Digest, Sha256};
+        let mut h = Sha256::new();
+        h.update(contract.to_string().as_bytes());
+        hex::encode(h.finalize())
+    };
+
+    // 6. Call issueasset: asset_amount, token_amount=0, blind=true, contract_hash
+    let issue_resp = client
+        .call(
+            "issueasset",
+            vec![
+                json!(initial_supply),
+                json!(0),
+                json!(true),
+                json!(contract_hash),
+            ],
+        )
+        .await?;
+
+    let asset_id = issue_resp
+        .get("asset")
+        .and_then(|v| v.as_str())
+        .ok_or_else(|| anyhow::anyhow!("issueasset missing asset id"))?
+        .to_string();
+
+    let txid = issue_resp
+        .get("txid")
+        .and_then(|v| v.as_str())
+        .ok_or_else(|| anyhow::anyhow!("issueasset missing txid"))?
+        .to_string();
+
     Ok(IssuedAsset { asset_id, txid })
 }

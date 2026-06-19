@@ -1,0 +1,73 @@
+version: "3.9"
+
+services:
+  wallet-daemon:
+    build:
+      context: ./rust-daemon
+      dockerfile: Dockerfile.local
+    container_name: agbara-wallet-daemon
+    ports:
+      - "127.0.0.1:8081:8081"
+    environment:
+      - DAEMON_PORT=8081
+      - LIQUID_RPC_URL=http://agbara-elementsd:7041
+      - LIQUID_RPC_USER=agbara-elements
+      - LIQUID_RPC_PASS=AgbaraLiquid2026SecurePass
+    networks:
+      - agbara-net
+    depends_on:
+      - elementsd
+    restart: unless-stopped
+
+  elixir-api:
+    build:
+      context: ./elixir-api
+      dockerfile: Dockerfile
+    container_name: agbara-elixir-api
+    ports:
+      - "127.0.0.1:4000:4000"
+    environment:
+      - PHX_HOST=wallet.ugogbe.info
+      - SECRET_KEY_BASE=Zzons2***REPLACE***
+      - DATABASE_URL=postgres://agbara:AgbaraDB2026SecurePass@agbara-postgres:5432/agbara
+      - RUST_DAEMON_URL=http://agbara-wallet-daemon:8081
+    networks:
+      - agbara-net
+    depends_on:
+      - postgres
+      - wallet-daemon
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: agbara-postgres
+    environment:
+      - POSTGRES_USER=agbara
+      - POSTGRES_PASSWORD=AgbaraDB2026SecurePass
+      - POSTGRES_DB=agbara
+    volumes:
+      - agbara-pgdata:/var/lib/postgresql/data
+    networks:
+      - agbara-net
+    restart: unless-stopped
+
+  elementsd:
+    image: ghcr.io/vulpemventures/elements:23.2.1
+    container_name: agbara-elementsd
+    command: ["-chain=elementsregtest"]
+    ports:
+      - "127.0.0.1:7041:7041"
+    volumes:
+      - agbara-elements-data:/home/elements/.elements
+      - ./elementsd.conf:/home/elements/.elements/elements.conf:ro
+    networks:
+      - agbara-net
+    restart: unless-stopped
+
+networks:
+  agbara-net:
+    driver: bridge
+
+volumes:
+  agbara-elements-data:
+  agbara-pgdata:

@@ -30,6 +30,7 @@ struct WalletResponse {
 struct IssueAssetRequest {
     ticker: String,
     precision: u8,
+    #[serde(rename = "initialSupply")]
     initial_supply: u64,
     domain: Option<String>,
 }
