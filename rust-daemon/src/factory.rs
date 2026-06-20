@@ -11,26 +11,26 @@ pub struct IssuedAsset {
 
 pub async fn issue_liquid_asset(
     client: &Arc<LiquidClient>,
+    wallet: &str,
     ticker: &str,
     precision: u8,
     initial_supply: u64,
     domain: Option<&str>,
 ) -> anyhow::Result<IssuedAsset> {
-    // 1. Create or load wallet
-    let wallet_name = "factorywallet";
-    let _ = client.call("createwallet", vec![json!(wallet_name)]).await;
-    let _ = client.call("loadwallet", vec![json!(wallet_name)]).await;
+    let wallet_name = wallet;
+    let _ = client.call_wallet(wallet_name, "createwallet", vec![json!(wallet_name)]).await;
+    let _ = client.call_wallet(wallet_name, "loadwallet", vec![json!(wallet_name)]).await;
 
     // 2. Get a new address for mining + receiving
     let addr_resp = client
-        .call("getnewaddress", vec![json!(""), json!("legacy")])
+        .call_wallet(wallet_name, "getnewaddress", vec![json!(""), json!("legacy")])
         .await?;
     let addr = addr_resp
         .as_str()
         .ok_or_else(|| anyhow::anyhow!("getnewaddress returned non-string"))?;
 
     // 3. Check balance and mine blocks if needed (elementsregtest needs mined coins)
-    let balance_resp = client.call("getbalance", vec![]).await?;
+    let balance_resp = client.call_wallet(wallet_name, "getbalance", vec![]).await?;
     let balance = balance_resp
         .get("bitcoin")
         .and_then(|v| v.as_f64())
@@ -39,7 +39,7 @@ pub async fn issue_liquid_asset(
     if balance <= 0.0 {
         // Generate 101 blocks to mature coinbase outputs
         let _ = client
-            .call("generatetoaddress", vec![json!(101), json!(addr)])
+            .call_wallet(wallet_name, "generatetoaddress", vec![json!(101), json!(addr)])
             .await?;
     }
 
@@ -63,12 +63,14 @@ pub async fn issue_liquid_asset(
         hex::encode(h.finalize())
     };
 
-    // 6. Call issueasset: asset_amount, token_amount=0, blind=true, contract_hash
+    // 6. Call issueasset: asset_amount (in decimal units, not satoshi!), token_amount=0, blind=true, contract_hash
+    let issue_amount = initial_supply as f64 / 10f64.powi(precision as i32);
     let issue_resp = client
-        .call(
+        .call_wallet(
+            wallet_name,
             "issueasset",
             vec![
-                json!(initial_supply),
+                serde_json::json!(issue_amount),
                 json!(0),
                 json!(true),
                 json!(contract_hash),

@@ -17,7 +17,7 @@ pub struct WalletKeys {
     pub seed: Vec<u8>,
     pub secret_key: SecretKey,
     pub pubkey_hex: String,
-    pub liquid_address: String,
+    pub address: String,
 }
 
 pub struct KeyManager {
@@ -61,7 +61,7 @@ impl KeyManager {
             seed: seed.to_vec(),
             secret_key,
             pubkey_hex,
-            liquid_address: address,
+            address,
         })
     }
 

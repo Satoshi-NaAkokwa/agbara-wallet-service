@@ -1,0 +1,29 @@
+# Bitcoin Core Mainnet Pruned Node
+# For Liquid peg-in validation on mainnet
+# ~550 MB prune, ~100 GB total with electrs/indexer
+
+server=1
+listen=1
+txindex=0
+prune=550
+
+dbcache=500
+maxconnections=40
+maxmempool=300
+
+rpcuser=agbara-bitcoin-mainnet
+rpcpassword=REPLACE_WITH_SECURE_PASSWORD
+rpcbind=0.0.0.0
+rpcallowip=172.16.0.0/12
+rpcport=8332
+rpcworkqueue=32
+
+# Fee fallback
+fallbackfee=0.0002
+
+# Performance
+blocksonly=0
+peerbloomfilters=0
+
+# Rest API (optional, for block explorers)
+rest=0

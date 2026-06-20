@@ -1,0 +1,41 @@
+# Liquid Mainnet (liquidv1) Configuration Template
+# Replace placeholders before use in production
+
+[liquidv1]
+# RPC settings
+rpcuser=agbara-elements-mainnet
+rpcpassword=REPLACE_WITH_SECURE_PASSWORD
+rpcport=7041
+rpcbind=0.0.0.0
+rpcallowip=127.0.0.1/8
+server=1
+
+# General
+printtoconsole=1
+listen=1
+txindex=1
+
+# Mainnet chain (REAL Liquid sidechain)
+chain=liquidv1
+
+# Peg-in validation — REQUIRED for mainnet
+validatepegin=1
+mainchainrpcurl=http://agbara-bitcoind:8332
+mainchainrpcuser=agbara-bitcoin-mainnet
+mainchainrpcpassword=REPLACE_WITH_BTC_RPC_PASSWORD
+
+# Wallet support
+wallet=default
+addresstype=blech32
+
+# Network limits (production)
+rpcworkqueue=32
+rpcthreads=4
+rpcservertimeout=30
+
+# Connection limits
+maxconnections=64
+maxmempool=300
+
+# Fee estimation
+fallbackfee=0.0002

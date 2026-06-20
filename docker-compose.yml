@@ -36,7 +36,7 @@ services:
     environment:
       - PHX_HOST=wallet.ugogbe.info
       - SECRET_KEY_BASE=${SECRET_KEY_BASE}
-      - DATABASE_URL=postgres://agbara:${DB_PASS}@agbara-postgres:5432/agbara
+      - DATABASE_URL=postgres://agbara:***@agbara-postgres:5432/agbara
       - RUST_DAEMON_URL=http://agbara-wallet-daemon:8081
     networks:
       - agbara-net
@@ -61,21 +61,26 @@ services:
   elementsd:
     image: ghcr.io/vulpemventures/elements:23.2.1
     container_name: agbara-elementsd
+    # Explicitly run regtest so the [elementsregtest] conf section is read
     command: ["-chain=elementsregtest"]
-    ports:
-      - "127.0.0.1:7041:7041"
     volumes:
       - agbara-elements-data:/home/elements/.elements
       - ./elementsd.conf:/home/elements/.elements/elements.conf:ro
     networks:
       - agbara-net
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "elements-cli", "getblockchaininfo"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
 
   # Bitcoin Core testnet (pruned) for Liquid peg-in validation
   bitcoind:
     image: bitcoin/bitcoin:27.0
     container_name: agbara-bitcoind
-    command: ["-chain=test", "-prune=550", "-rpcbind=0.0.0.0", "-rpcallowip=0.0.0.0/0", "-rpcuser=agbara-bitcoin", "-rpcpassword=AgbaraBitcoin2026SecurePass", "-rpcport=18332", "-server=1", "-printtoconsole=1", "-fallbackfee=0.0002"]
+    command: ["-chain=test", "-prune=550", "-rpcbind=0.0.0.0", "-rpcallowip=0.0.0.0/0", "-rpcuser=agbara-bitcoin", "-rpcpassword=AgbaraBitcoin2026SecurePass", "-rpcport=18332", "-server=1", "-printtoconsole=1", "-fallbackfee=0.0002", "-dbcache=300", "-maxconnections=20"]
     ports:
       - "127.0.0.1:18332:18332"
     volumes:
@@ -83,34 +88,12 @@ services:
     networks:
       - agbara-net
     restart: unless-stopped
-
-  # Uncomment for Liquid testnet (requires synced elementsd testnet):
-  # elementsd-testnet:
-  #   image: ghcr.io/vulpemventures/elements:23.2.1
-  #   container_name: agbara-elementsd-testnet
-  #   command: ["-chain=liquidtestnet"]
-  #   ports:
-  #     - "127.0.0.1:7042:7041"
-  #   volumes:
-  #     - agbara-elements-testnet-data:/home/elements/.elements
-  #     - ./elementsd-testnet.conf:/home/elements/.elements/elements.conf:ro
-  #   networks:
-  #     - agbara-net
-  #   restart: unless-stopped
-
-  # Uncomment for Liquid mainnet (requires synced elementsd + real Bitcoin node):
-  # elementsd-mainnet:
-  #   image: ghcr.io/vulpemventures/elements:23.2.1
-  #   container_name: agbara-elementsd-mainnet
-  #   command: ["-chain=liquidv1"]
-  #   ports:
-  #     - "127.0.0.1:7043:7041"
-  #   volumes:
-  #     - agbara-elements-mainnet-data:/home/elements/.elements
-  #     - ./elementsd-mainnet.conf:/home/elements/.elements/elements.conf:ro
-  #   networks:
-  #     - agbara-net
-  #   restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "bitcoin-cli", "-chain=test", "-rpcuser=agbara-bitcoin", "-rpcpassword=AgbaraBitcoin2026SecurePass", "getblockchaininfo"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
 
 networks:
   agbara-net:
@@ -120,5 +103,3 @@ volumes:
   agbara-elements-data:
   agbara-pgdata:
   agbara-bitcoin-data:
-  # agbara-elements-testnet-data:
-  # agbara-elements-mainnet-data:
