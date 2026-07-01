@@ -10,20 +10,23 @@ services:
       - "127.0.0.1:8081:8081"
     environment:
       - DAEMON_PORT=8081
-      - LIQUID_CHAIN=${LIQUID_CHAIN:-regtest}
-      - LIQUID_RPC_URL=http://agbara-elementsd:7041
-      - LIQUID_RPC_USER=agbara-elements
-      - LIQUID_RPC_PASS=AgbaraLiquid2026SecurePass
+      - LIQUID_CHAIN=${LIQUID_CHAIN:-testnet}
+      - LIQUID_RPC_URL=http://agbara-elementsd-testnet:7041
+      - LIQUID_RPC_USER=agbara-elements-testnet
+      - LIQUID_RPC_PASS=AgbaraTestnet2026SecurePass
       - LIQUID_TESTNET_RPC_URL=http://agbara-elementsd-testnet:7041
       - LIQUID_TESTNET_RPC_USER=agbara-elements-testnet
       - LIQUID_TESTNET_RPC_PASS=AgbaraTestnet2026SecurePass
       - LIQUID_MAINNET_RPC_URL=http://agbara-elementsd-mainnet:7041
       - LIQUID_MAINNET_RPC_USER=agbara-elements-mainnet
       - LIQUID_MAINNET_RPC_PASS=AgbaraMainnet2026SecurePass
+      - DATABASE_URL=postgres://agbara:${DB_PASS}@agbara-postgres:5432/agbara
+      - WALLET_ENCRYPTION_SECRET=${WALLET_ENCRYPTION_SECRET}
     networks:
       - agbara-net
     depends_on:
-      - elementsd
+      - elementsd-testnet
+      - postgres
     restart: unless-stopped
 
   elixir-api:
@@ -70,11 +73,32 @@ services:
       - agbara-net
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "elements-cli", "getblockchaininfo"]
+      test: ["CMD", "elements-cli", "-chain=elementsregtest", "getblockchaininfo"]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 15s
+
+  elementsd-testnet:
+    image: ghcr.io/vulpemventures/elements:23.2.1
+    container_name: agbara-elementsd-testnet
+    command: ["-chain=liquidtestnet"]
+    ports:
+      - "127.0.0.1:7042:7042"
+    volumes:
+      - agbara-elements-testnet-data:/home/elements/.elements
+      - ./elementsd.testnet.conf:/home/elements/.elements/elements.conf:ro
+    networks:
+      - agbara-net
+    restart: unless-stopped
+    depends_on:
+      - bitcoind
+    healthcheck:
+      test: ["CMD", "elements-cli", "-chain=liquidtestnet", "getblockchaininfo"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
 
   # Bitcoin Core testnet (pruned) for Liquid peg-in validation
   bitcoind:
@@ -101,5 +125,6 @@ networks:
 
 volumes:
   agbara-elements-data:
+  agbara-elements-testnet-data:
   agbara-pgdata:
   agbara-bitcoin-data:

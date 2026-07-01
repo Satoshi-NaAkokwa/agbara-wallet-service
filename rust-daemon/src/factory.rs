@@ -21,15 +21,15 @@ pub async fn issue_liquid_asset(
     let _ = client.call_wallet(wallet_name, "createwallet", vec![json!(wallet_name)]).await;
     let _ = client.call_wallet(wallet_name, "loadwallet", vec![json!(wallet_name)]).await;
 
-    // 2. Get a new address for mining + receiving
+    // 2. Get a new bech32 address for receiving
     let addr_resp = client
-        .call_wallet(wallet_name, "getnewaddress", vec![json!(""), json!("legacy")])
+        .call_wallet(wallet_name, "getnewaddress", vec![json!(""), json!("bech32")])
         .await?;
     let addr = addr_resp
         .as_str()
         .ok_or_else(|| anyhow::anyhow!("getnewaddress returned non-string"))?;
 
-    // 3. Check balance and mine blocks if needed (elementsregtest needs mined coins)
+    // 3. Check balance — testnet requires external funding from faucet
     let balance_resp = client.call_wallet(wallet_name, "getbalance", vec![]).await?;
     let balance = balance_resp
         .get("bitcoin")
@@ -37,10 +37,10 @@ pub async fn issue_liquid_asset(
         .unwrap_or(0.0);
 
     if balance <= 0.0 {
-        // Generate 101 blocks to mature coinbase outputs
-        let _ = client
-            .call_wallet(wallet_name, "generatetoaddress", vec![json!(101), json!(addr)])
-            .await?;
+        return Err(anyhow::anyhow!(
+            "Wallet has zero L-BTC balance. Asset issuance requires testnet coins. Get free testnet L-BTC from: https://liquid.network/testnet/faucet or https://faucet.blockstream.com/liquidtestnet. Send to: {}",
+            addr
+        ));
     }
 
     // 4. Build asset contract for deterministic asset id
